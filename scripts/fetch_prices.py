@@ -296,6 +296,33 @@ def main():
     if not any(s['ok'] for s in status):
         sys.exit('all stores failed, keeping the old prices.json')
 
+    # A store that didn't answer today (e.g. it blocks servers outside Israel):
+    # keep its last good prices from the previous file, marked with their date.
+    today = NOW.strftime('%Y-%m-%dT%H:%M')
+    try:
+        with open(OUT, encoding='utf-8') as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        old = None
+    for s in status:
+        if s['ok']:
+            s['asOf'] = today
+    if old:
+        old_products = {p['code']: p for p in old.get('products', [])}
+        old_status = {s['store']: s for s in old.get('status', [])}
+        for s in status:
+            if s['ok']:
+                continue
+            prev = old_status.get(s['store'], {})
+            s['asOf'] = prev.get('asOf') or (old.get('updated') if prev.get('ok') else None)
+            for code, offs in old.get('offers', {}).items():
+                for o in offs:
+                    if o['store'] != s['store']:
+                        continue
+                    offers.setdefault(code, []).append(o)
+                    if code not in products and code in old_products:
+                        products[code] = old_products[code]
+
     data = dict(
         updated=NOW.strftime('%Y-%m-%dT%H:%M'),
         stores=[{k: st[k] for k in ('id', 'chain', 'name', 'online')} for st in STORES],

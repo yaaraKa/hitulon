@@ -1,5 +1,5 @@
 // Offline app shell. Network first so updates (and today's prices) show up.
-const CACHE = 'hitulon-v1';
+const CACHE = 'hitulon-v2';
 const SHELL = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/state.js', 'js/model.js', 'js/prices.js',
   'data/prices.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 

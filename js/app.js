@@ -313,7 +313,7 @@ function dealsView() {
   if (!d) return `<section class="card">אין עדיין מחירים (צריך חיבור לאינטרנט, והקובץ מתעדכן כל בוקר).</section>`;
   const fail = d.status.filter(s => !s.ok);
   let h = `<div class="tiny" style="margin:6px 4px">עודכן ${esc(d.updated.replace('T', ' '))} · מחירים ומבצעים מקבצי שקיפות המחירים של הרשתות.
-    ${fail.length ? `<br>⚠️ לא התעדכן הבוקר: ${fail.map(s => esc(storeName(s.store))).join(', ')}` : ''}</div>`;
+    ${fail.length ? `<br>⚠️ לא התעדכן הבוקר: ${fail.map(s => esc(storeName(s.store)) + (s.asOf ? ` (מחירים מ-${fmtIsoDate(s.asOf)})` : '')).join(', ')}` : ''}</div>`;
   for (const item of allItems(state).filter(i => !i.old)) {
     const rows = offersFor(state, item);
     const unit = item.kind === 'diapers' ? 'לחיתול' : item.kind === 'wipes' ? 'ל-100 מגבונים' : 'ליח׳';
